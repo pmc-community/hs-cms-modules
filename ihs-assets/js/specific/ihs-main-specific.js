@@ -44,7 +44,7 @@ function ihsSiteMain_doStuff_frontend(p) {
 // ---- EDIT-MODE SCRIPT
 function handleSiteSettingsInfoHide_editMode() {
     $(document).ready(() => {
-        $('#ihs_site_info_edit_mode_hide').change(function () {
+        $(document).on('change', '#ihs_site_info_edit_mode_hide', function () {
             const selector = [
                 '.ihs_site_info_edit_mode_message',
                 '.ihs_site_info_edit_mode_title',
@@ -166,7 +166,7 @@ class IHSCSpecificHSSitePage {
                 }
             }
 
-            $input.on("input", function () {
+            $(document).on("input", "input[name='ihs_site_info_edit_mode_keyword']", function () {
                 let searchVal = this.value;
                 $content.unmark({
                     done: function () {

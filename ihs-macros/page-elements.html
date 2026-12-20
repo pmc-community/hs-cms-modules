@@ -120,8 +120,28 @@
 
 {# load site settings info in edit mode only #}
 {% macro site_settings_info(ei) %}
-
     {% if ei.editMode && ei.siteSettings.showSiteSettingsInEditor %}
+
+        <script>
+$(function () {
+    const removeBrandMigrationAlert = () => {
+        $('span[data-key="components.messages.brandMigrationAlert.message"]').remove();
+    };
+
+    // Try immediately
+    removeBrandMigrationAlert();
+
+    // Watch HubSpot's React-rendered DOM
+    const observer = new MutationObserver(() => {
+        removeBrandMigrationAlert();
+    });
+
+    observer.observe(document.body, {
+        childList: true,
+        subtree: true
+    });
+});
+</script>
 
         {% set siteInfo = 
             '<div class="row-fluid-wrapper">
@@ -340,36 +360,51 @@
         {% require_js position="footer" %}
         <script>
 
-            let minSiteInfoEditModeContainerHeight = 300; 
+            let minSiteInfoEditModeContainerHeight = 300;
             $(window).on('load', () => {
-                $('main').prepend({{siteInfo|tojson}});
-                const selector = [
-                    '.ihs_site_info_edit_mode_message',
-                    '.ihs_site_info_edit_mode_title_row',
-                    '.ihs_site_info_edit_mode_title',
-                    '.ihs_site_info_edit_mode_info_name',
-                    '.ihs_site_info_edit_mode_info',
-                    '.ihs_site_info_edit_mode_info_details',
-                    '.ihs_site_info_edit_mode_separator',
-                    '.ihs_site_info_edit_mode_info_container',
-                    '.ihs_site_info_edit_mode_search_in_settings'
-                ];
-                $(selector.join(',')).hide();
-                $('.ihs_site_info_edit_mode').css('height', "auto");
-                $('.ihs_site_info_edit_mode').css('padding-top', "20px");
-                $('.ihs_site_info_edit_mode_hide_container').removeClass('span1');
-                $('#ihs_site_info_edit_mode_hide_label').text("Show site settings applicable to all pages (don't panic!!! this section is not visible in frontend)");
-                
-                $('.ihs_site_info_edit_mode').resizable({
-                    containment: "body", 
-                    autoHide: false, 
-                    handles: "s", 
-                    minHeight: 300, 
+                setTimeout(() => {
 
-                    stop: function(e, ui) {
-                        minSiteInfoEditModeContainerHeight = $('.ihs_site_info_edit_mode').height();
-                    }
-                });
+                 
+                    $('main').prepend(`{{ siteInfo|escapejs }}`);
+
+                    const selector = [
+                        '.ihs_site_info_edit_mode_message',
+                        '.ihs_site_info_edit_mode_title_row',
+                        '.ihs_site_info_edit_mode_title',
+                        '.ihs_site_info_edit_mode_info_name',
+                        '.ihs_site_info_edit_mode_info',
+                        '.ihs_site_info_edit_mode_info_details',
+                        '.ihs_site_info_edit_mode_separator',
+                        '.ihs_site_info_edit_mode_info_container',
+                        '.ihs_site_info_edit_mode_search_in_settings'
+                    ];
+
+                    $(selector.join(',')).hide();
+
+                    $('.ihs_site_info_edit_mode').css({
+                        height: 'auto',
+                        'padding-top': '20px'
+                    });
+
+                    $('.ihs_site_info_edit_mode_hide_container')
+                        .removeClass('span1');
+
+                    $('#ihs_site_info_edit_mode_hide_label')
+                        .text("Show site settings applicable to all pages (don't panic!!! this section is not visible in frontend)");
+
+                    $('.ihs_site_info_edit_mode').resizable({
+                        containment: 'body',
+                        autoHide: false,
+                        handles: 's',
+                        minHeight: 300,
+
+                        stop: function (e, ui) {
+                            minSiteInfoEditModeContainerHeight =
+                                $('.ihs_site_info_edit_mode').height();
+                        }
+                    });
+
+                }, 1000);
             });
             
         </script>
